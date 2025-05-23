@@ -1,0 +1,6 @@
+@Portal.EV6.API_HostAddress = http://localhost:5110
+
+GET {{Portal.EV6.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
