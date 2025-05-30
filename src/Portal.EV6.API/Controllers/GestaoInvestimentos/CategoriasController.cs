@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos.Interfaces;
-using Portal.EV6.DataTransfer.GestaoInvestimentos;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Categorias.Requests;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Categorias.Responses;
 
 namespace Portal.EV6.API.Controllers.GestaoInvestimentos
 {
@@ -10,19 +11,19 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
     [Authorize]
     public class CategoriasController : ControllerBase
     {
-        private readonly ICategoriaService _categoriaService;
+        private readonly ICategoriasAppServico categoriasAppServico;
 
-        public CategoriasController(ICategoriaService categoriaService)
+        public CategoriasController(ICategoriasAppServico categoriaService)
         {
-            _categoriaService = categoriaService;
+            categoriasAppServico = categoriaService;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<CategoriaResponseDto>>> ObterTodas()
+        public async Task<ActionResult<IEnumerable<CategoriaResponse>>> ObterTodas()
         {
             try
             {
-                var categorias = await _categoriaService.ObterTodasAsync();
+                var categorias = await categoriasAppServico.ObterTodasAsync();
                 return Ok(categorias);
             }
             catch (Exception ex)
@@ -32,11 +33,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<CategoriaResponseDto>> ObterPorId(int id)
+        public async Task<ActionResult<CategoriaResponse>> ObterPorId(int id)
         {
             try
             {
-                var categoria = await _categoriaService.ObterPorIdAsync(id);
+                var categoria = await categoriasAppServico.ObterPorIdAsync(id);
                 if (categoria == null) return NotFound();
                 return Ok(categoria);
             }
@@ -47,25 +48,20 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpPost]
-        public async Task<ActionResult<CategoriaResponseDto>> Adicionar(CategoriaRequestDto categoriaDto)
+        public async Task<ActionResult<CategoriaResponse>> Adicionar([FromBody] CategoriaInserirRequest request)
         {
-            try
-            {
-                var categoria = await _categoriaService.AdicionarAsync(categoriaDto);
-                return CreatedAtAction(nameof(ObterPorId), new { id = categoria.Id }, categoria);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { mensagem = ex.Message });
-            }
+            var categoria = await categoriasAppServico.AdicionarAsync(request);
+
+            return Ok(categoria);
         }
 
+
         [HttpPut("{id}")]
-        public async Task<ActionResult<CategoriaResponseDto>> Atualizar(int id, CategoriaUpdateDto categoriaDto)
+        public async Task<ActionResult<CategoriaResponse>> Atualizar(int id, CategoriaEditarRequest request)
         {
             try
             {
-                var categoria = await _categoriaService.AtualizarAsync(id, categoriaDto);
+                var categoria = await categoriasAppServico.AtualizarAsync(id, request);
                 if (categoria == null) return NotFound();
                 return Ok(categoria);
             }
@@ -80,7 +76,7 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         {
             try
             {
-                var resultado = await _categoriaService.ExcluirAsync(id);
+                var resultado = await categoriasAppServico.ExcluirAsync(id);
                 if (!resultado) return NotFound();
                 return NoContent();
             }

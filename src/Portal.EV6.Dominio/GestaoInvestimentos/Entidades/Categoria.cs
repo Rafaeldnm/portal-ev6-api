@@ -7,7 +7,7 @@ namespace Portal.EV6.Dominio.GestaoInvestimentos.Entidades
         public int Id { get; set; }
         public string Nome { get; set; } = string.Empty;
         public string Descricao { get; set; } = string.Empty;
-        public TipoValor TipoValor { get; set; }
+        public TipoValorEnum TipoValor { get; set; }
         public DateTime DataCriacao { get; set; }
         public DateTime? DataAtualizacao { get; set; }
         public virtual ICollection<Investimento> Investimentos { get; set; } = new List<Investimento>();

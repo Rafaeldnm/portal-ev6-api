@@ -1,6 +1,6 @@
 namespace Portal.EV6.Dominio.GestaoInvestimentos.Enums
 {
-    public enum TipoValor
+    public enum TipoValorEnum
     {
         Financeiro,
         Percentual,

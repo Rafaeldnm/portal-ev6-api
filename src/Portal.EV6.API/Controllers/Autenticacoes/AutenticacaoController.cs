@@ -67,5 +67,52 @@ namespace Portal.EV6.API.Controllers
                 return BadRequest(new { mensagem = ex.Message });
             }
         }
+
+        [HttpPut("perfil")]
+        [Authorize]
+        public async Task<ActionResult<UsuarioResponseDto>> AtualizarPerfil([FromBody] AtualizarPerfilRequestDto perfilDto)
+        {
+            try
+            {
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out var userInt))
+                {
+                    return Unauthorized();
+                }
+
+                var resultado = await _autenticacaoService.AtualizarPerfilAsync(userInt, perfilDto);
+                return Ok(resultado);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { mensagem = ex.Message });
+            }
+        }
+
+        [HttpPut("senha")]
+        [Authorize]
+        public async Task<ActionResult> AtualizarSenha([FromBody] AtualizarSenhaRequestDto senhaDto)
+        {
+            try
+            {
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out var userInt))
+                {
+                    return Unauthorized();
+                }
+
+                var sucesso = await _autenticacaoService.AtualizarSenhaAsync(userInt, senhaDto);
+                if (!sucesso)
+                {
+                    return BadRequest(new { mensagem = "Falha ao atualizar senha" });
+                }
+
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { mensagem = ex.Message });
+            }
+        }
     }
 }

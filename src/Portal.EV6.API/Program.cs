@@ -17,12 +17,17 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = null; // <--- PascalCase ativado
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 
 // Configuração do banco de dados MySQL
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<PortalEV6Context>(options =>
-    options.UseMySql(connectionString, 
+   options.UseMySql(connectionString, 
         ServerVersion.AutoDetect(connectionString),
         mySqlOptions => mySqlOptions.EnableRetryOnFailure()));
 
@@ -40,8 +45,8 @@ builder.Services.AddScoped<IAutenticacaoService, AutenticacaoService>();
 // Injeção de Dependência - Gestão de Investimentos
 builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
 builder.Services.AddScoped<IInvestimentoRepositorio, InvestimentoRepositorio>();
-builder.Services.AddScoped<ICategoriaService, CategoriaService>();
-builder.Services.AddScoped<IInvestimentoService, InvestimentoService>();
+builder.Services.AddScoped<ICategoriasAppServico, CategoriasAppServico>();
+builder.Services.AddScoped<IInvestimentosAppServico, InvestimentosAppServico>();
 
 // Configuração do JWT
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -70,9 +75,15 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowPortalEV6", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
+        policy.WithOrigins(
+                "http://localhost:60042",  // Porta atual do frontend
+                "http://localhost:4200",   // Porta padrão do Angular
+                "http://127.0.0.1:60042", 
+                "http://127.0.0.1:4200"
+            )
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
     });
 });
 
@@ -115,8 +126,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseRouting();
 

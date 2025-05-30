@@ -1,101 +1,102 @@
 using AutoMapper;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos.Interfaces;
-using Portal.EV6.DataTransfer.GestaoInvestimentos;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Investimentos.Requests;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Investimentos.Responses;
 using Portal.EV6.Dominio.GestaoInvestimentos.Entidades;
 using Portal.EV6.Dominio.GestaoInvestimentos.Interfaces;
 using System.Net.Http.Json;
 
 namespace Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos
 {
-    public class InvestimentoService : IInvestimentoService
+    public class InvestimentosAppServico : IInvestimentosAppServico
     {
-        private readonly IInvestimentoRepositorio _investimentoRepositorio;
-        private readonly ICategoriaRepositorio _categoriaRepositorio;
-        private readonly IMapper _mapper;
-        private readonly HttpClient _httpClient;
-        private readonly string _bcbApiUrl = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados";
+        private readonly IInvestimentoRepositorio investimentosRepositorio;
+        private readonly ICategoriaRepositorio categoriasRepositorio;
+        private readonly IMapper mapper;
+        private readonly HttpClient httpClient;
+        private readonly string URL_API_BCB = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados";
 
-        public InvestimentoService(
+        public InvestimentosAppServico(
             IInvestimentoRepositorio investimentoRepositorio,
             ICategoriaRepositorio categoriaRepositorio,
             IMapper mapper,
             IHttpClientFactory httpClientFactory)
         {
-            _investimentoRepositorio = investimentoRepositorio;
-            _categoriaRepositorio = categoriaRepositorio;
-            _mapper = mapper;
-            _httpClient = httpClientFactory.CreateClient();
+            investimentosRepositorio = investimentoRepositorio;
+            categoriasRepositorio = categoriaRepositorio;
+            this.mapper = mapper;
+            httpClient = httpClientFactory.CreateClient();
         }
 
-        public async Task<InvestimentoResponseDto> AdicionarAsync(InvestimentoRequestDto investimentoDto)
+        public async Task<InvestimentoResponse> AdicionarAsync(InvestimentoInserirRequest investimentoDto)
         {
-            if (!await _categoriaRepositorio.ExisteAsync(investimentoDto.CategoriaId))
+            if (!await categoriasRepositorio.ExisteAsync(investimentoDto.CategoriaId))
             {
                 throw new InvalidOperationException("Categoria não encontrada.");
             }
 
-            var investimento = _mapper.Map<Investimento>(investimentoDto);
-            await _investimentoRepositorio.AdicionarAsync(investimento);
+            var investimento = mapper.Map<Investimento>(investimentoDto);
+            
 
-            var resultado = await _investimentoRepositorio.ObterPorIdAsync(investimento.Id);
-            return _mapper.Map<InvestimentoResponseDto>(resultado);
+            var resultado = await investimentosRepositorio.AdicionarAsync(investimento);
+            return mapper.Map<InvestimentoResponse>(resultado);
         }
 
         public async Task<bool> ExcluirAsync(int id)
         {
-            return await _investimentoRepositorio.ExcluirAsync(id);
+            return await investimentosRepositorio.ExcluirAsync(id);
         }
 
-        public async Task<InvestimentoResponseDto?> ObterPorIdAsync(int id)
+        public async Task<InvestimentoResponse?> ObterPorIdAsync(int id)
         {
-            var investimento = await _investimentoRepositorio.ObterPorIdAsync(id);
-            return investimento != null ? _mapper.Map<InvestimentoResponseDto>(investimento) : null;
+            var investimento = await investimentosRepositorio.ObterPorIdAsync(id);
+            return investimento != null ? mapper.Map<InvestimentoResponse>(investimento) : null;
         }
 
-        public async Task<IEnumerable<InvestimentoResponseDto>> ObterTodosAsync()
+        public async Task<IEnumerable<InvestimentoResponse>> ObterTodosAsync()
         {
-            var investimentos = await _investimentoRepositorio.ObterTodosAsync();
-            return _mapper.Map<IEnumerable<InvestimentoResponseDto>>(investimentos);
+            var investimentos = await investimentosRepositorio.ObterTodosAsync();
+            return mapper.Map<IEnumerable<InvestimentoResponse>>(investimentos);
         }
 
-        public async Task<IEnumerable<InvestimentoResponseDto>> ObterPorCategoriaAsync(int categoriaId)
+        public async Task<IEnumerable<InvestimentoResponse>> ObterPorCategoriaAsync(int categoriaId)
         {
-            var investimentos = await _investimentoRepositorio.ObterPorCategoriaAsync(categoriaId);
-            return _mapper.Map<IEnumerable<InvestimentoResponseDto>>(investimentos);
+            var investimentos = await investimentosRepositorio.ObterPorCategoriaAsync(categoriaId);
+            return mapper.Map<IEnumerable<InvestimentoResponse>>(investimentos);
         }
 
-        public async Task<IEnumerable<InvestimentoResponseDto>> ObterPorAnoAsync(int ano)
+        public async Task<IEnumerable<InvestimentoResponse>> ObterPorAnoAsync(int ano)
         {
-            var investimentos = await _investimentoRepositorio.ObterPorAnoAsync(ano);
-            return _mapper.Map<IEnumerable<InvestimentoResponseDto>>(investimentos);
+            var investimentos = await investimentosRepositorio.ObterPorAnoAsync(ano);
+            return mapper.Map<IEnumerable<InvestimentoResponse>>(investimentos);
         }
 
-        public async Task<InvestimentoResponseDto?> AtualizarAsync(int id, InvestimentoUpdateDto investimentoDto)
+        public async Task<InvestimentoResponse?> AtualizarAsync(int id, InvestimentoAtualizarRequest request)
         {
-            var investimento = await _investimentoRepositorio.ObterPorIdAsync(id);
+            var investimento = await investimentosRepositorio.ObterPorIdAsync(id);
             if (investimento == null) return null;
 
-            if (investimentoDto.CategoriaId.HasValue && 
-                !await _categoriaRepositorio.ExisteAsync(investimentoDto.CategoriaId.Value))
+            if (request.CategoriaId.HasValue && 
+                !await categoriasRepositorio.ExisteAsync(request.CategoriaId.Value))
             {
                 throw new InvalidOperationException("Categoria não encontrada.");
             }
 
-            _mapper.Map(investimentoDto, investimento);
+            mapper.Map(request, investimento);
             investimento.AtualizarDataAtualizacao();
 
-            await _investimentoRepositorio.AtualizarAsync(investimento);
+            await investimentosRepositorio.AtualizarAsync(investimento);
             
-            var resultado = await _investimentoRepositorio.ObterPorIdAsync(id);
-            return _mapper.Map<InvestimentoResponseDto>(resultado);
+            var resultado = await investimentosRepositorio.ObterPorIdAsync(id);
+            return mapper.Map<InvestimentoResponse>(resultado);
         }
 
-        public async Task<InvestimentoSumarioDto> ObterSumarioPorAnoAsync(int ano)
+        public async Task<InvestimentoSumarioResponse> ObterSumarioPorAnoAsync(int ano)
         {
-            var investimentos = await _investimentoRepositorio.ObterPorAnoAsync(ano);
-            var categorias = await _categoriaRepositorio.ObterTodosAsync();
+            var investimentos = await investimentosRepositorio.ObterPorAnoAsync(ano);
+            var categorias = await categoriasRepositorio.ObterTodosAsync();
 
-            var sumario = new InvestimentoSumarioDto
+            var sumario = new InvestimentoSumarioResponse
             {
                 Ano = ano,
                 ValorTotal = investimentos.Sum(i => i.Valor),
@@ -115,12 +116,12 @@ namespace Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos
             return sumario;
         }
 
-        public async Task<Dictionary<int, InvestimentoSumarioDto>> ObterSumarioGeralAsync()
+        public async Task<Dictionary<int, InvestimentoSumarioResponse>> ObterSumarioGeralAsync()
         {
-            var investimentos = await _investimentoRepositorio.ObterTodosAsync();
+            var investimentos = await investimentosRepositorio.ObterTodosAsync();
             var anos = investimentos.Select(i => i.Ano).Distinct().OrderBy(a => a);
             
-            var resultado = new Dictionary<int, InvestimentoSumarioDto>();
+            var resultado = new Dictionary<int, InvestimentoSumarioResponse>();
             foreach (var ano in anos)
             {
                 resultado[ano] = await ObterSumarioPorAnoAsync(ano);
@@ -134,17 +135,17 @@ namespace Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos
             try
             {
                 var ipcaData = await ObterDadosIpcaAsync();
-                var investimentos = await _investimentoRepositorio.ObterTodosAsync();
-                var categorias = await _categoriaRepositorio.ObterTodosAsync();
+                var investimentos = await investimentosRepositorio.ObterTodosAsync();
+                var categorias = await categoriasRepositorio.ObterTodosAsync();
 
                 foreach (var investimento in investimentos)
                 {
                     var categoria = categorias.FirstOrDefault(c => c.Id == investimento.CategoriaId);
-                    if (categoria?.TipoValor == Dominio.GestaoInvestimentos.Enums.TipoValor.Financeiro)
+                    if (categoria?.TipoValor == Dominio.GestaoInvestimentos.Enums.TipoValorEnum.Financeiro)
                     {
                         var valorCorrigido = CalcularValorCorrigido(investimento.Valor, investimento.Ano, ipcaData);
                         investimento.AtualizarValorCorrigido(valorCorrigido);
-                        await _investimentoRepositorio.AtualizarAsync(investimento);
+                        await investimentosRepositorio.AtualizarAsync(investimento);
                     }
                 }
             }
@@ -158,7 +159,7 @@ namespace Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos
         {
             try
             {
-                var response = await _httpClient.GetFromJsonAsync<List<BcbResponse>>(_bcbApiUrl);
+                var response = await httpClient.GetFromJsonAsync<List<BcbResponse>>(URL_API_BCB);
                 if (response == null) throw new Exception("Não foi possível obter os dados do IPCA");
 
                 return response.ToDictionary(

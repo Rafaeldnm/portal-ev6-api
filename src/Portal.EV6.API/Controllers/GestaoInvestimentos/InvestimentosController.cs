@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos.Interfaces;
 using Portal.EV6.DataTransfer.GestaoInvestimentos;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Investimentos.Requests;
+using Portal.EV6.DataTransfer.GestaoInvestimentos.Investimentos.Responses;
 
 namespace Portal.EV6.API.Controllers.GestaoInvestimentos
 {
@@ -10,19 +12,19 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
     [Authorize]
     public class InvestimentosController : ControllerBase
     {
-        private readonly IInvestimentoService _investimentoService;
+        private readonly IInvestimentosAppServico investimentosAppServico;
 
-        public InvestimentosController(IInvestimentoService investimentoService)
+        public InvestimentosController(IInvestimentosAppServico investimentosAppServico)
         {
-            _investimentoService = investimentoService;
+            this.investimentosAppServico = investimentosAppServico;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<InvestimentoResponseDto>>> ObterTodos()
+        public async Task<ActionResult<IEnumerable<InvestimentoResponse>>> ObterTodos()
         {
             try
             {
-                var investimentos = await _investimentoService.ObterTodosAsync();
+                var investimentos = await investimentosAppServico.ObterTodosAsync();
                 return Ok(investimentos);
             }
             catch (Exception ex)
@@ -32,11 +34,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<InvestimentoResponseDto>> ObterPorId(int id)
+        public async Task<ActionResult<InvestimentoResponse>> ObterPorId(int id)
         {
             try
             {
-                var investimento = await _investimentoService.ObterPorIdAsync(id);
+                var investimento = await investimentosAppServico.ObterPorIdAsync(id);
                 if (investimento == null) return NotFound();
                 return Ok(investimento);
             }
@@ -47,11 +49,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("categoria/{categoriaId}")]
-        public async Task<ActionResult<IEnumerable<InvestimentoResponseDto>>> ObterPorCategoria(int categoriaId)
+        public async Task<ActionResult<IEnumerable<InvestimentoResponse>>> ObterPorCategoria(int categoriaId)
         {
             try
             {
-                var investimentos = await _investimentoService.ObterPorCategoriaAsync(categoriaId);
+                var investimentos = await investimentosAppServico.ObterPorCategoriaAsync(categoriaId);
                 return Ok(investimentos);
             }
             catch (Exception ex)
@@ -61,11 +63,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("ano/{ano}")]
-        public async Task<ActionResult<IEnumerable<InvestimentoResponseDto>>> ObterPorAno(int ano)
+        public async Task<ActionResult<IEnumerable<InvestimentoResponse>>> ObterPorAno(int ano)
         {
             try
             {
-                var investimentos = await _investimentoService.ObterPorAnoAsync(ano);
+                var investimentos = await investimentosAppServico.ObterPorAnoAsync(ano);
                 return Ok(investimentos);
             }
             catch (Exception ex)
@@ -75,11 +77,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("sumario/ano/{ano}")]
-        public async Task<ActionResult<InvestimentoSumarioDto>> ObterSumarioPorAno(int ano)
+        public async Task<ActionResult<InvestimentoSumarioResponse>> ObterSumarioPorAno(int ano)
         {
             try
             {
-                var sumario = await _investimentoService.ObterSumarioPorAnoAsync(ano);
+                var sumario = await investimentosAppServico.ObterSumarioPorAnoAsync(ano);
                 return Ok(sumario);
             }
             catch (Exception ex)
@@ -89,11 +91,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpGet("sumario/geral")]
-        public async Task<ActionResult<Dictionary<int, InvestimentoSumarioDto>>> ObterSumarioGeral()
+        public async Task<ActionResult<Dictionary<int, InvestimentoSumarioResponse>>> ObterSumarioGeral()
         {
             try
             {
-                var sumario = await _investimentoService.ObterSumarioGeralAsync();
+                var sumario = await investimentosAppServico.ObterSumarioGeralAsync();
                 return Ok(sumario);
             }
             catch (Exception ex)
@@ -103,11 +105,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpPost]
-        public async Task<ActionResult<InvestimentoResponseDto>> Adicionar(InvestimentoRequestDto investimentoDto)
+        public async Task<ActionResult<InvestimentoResponse>> Adicionar(InvestimentoInserirRequest request)
         {
             try
             {
-                var investimento = await _investimentoService.AdicionarAsync(investimentoDto);
+                var investimento = await investimentosAppServico.AdicionarAsync(request);
                 return CreatedAtAction(nameof(ObterPorId), new { id = investimento.Id }, investimento);
             }
             catch (Exception ex)
@@ -117,11 +119,11 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<InvestimentoResponseDto>> Atualizar(int id, InvestimentoUpdateDto investimentoDto)
+        public async Task<ActionResult<InvestimentoResponse>> Atualizar(int id, InvestimentoAtualizarRequest request)
         {
             try
             {
-                var investimento = await _investimentoService.AtualizarAsync(id, investimentoDto);
+                var investimento = await investimentosAppServico.AtualizarAsync(id, request);
                 if (investimento == null) return NotFound();
                 return Ok(investimento);
             }
@@ -136,7 +138,7 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         {
             try
             {
-                var resultado = await _investimentoService.ExcluirAsync(id);
+                var resultado = await investimentosAppServico.ExcluirAsync(id);
                 if (!resultado) return NotFound();
                 return NoContent();
             }
@@ -151,7 +153,7 @@ namespace Portal.EV6.API.Controllers.GestaoInvestimentos
         {
             try
             {
-                await _investimentoService.AtualizarValoresCorrigidosAsync();
+                await investimentosAppServico.AtualizarValoresCorrigidosAsync();
                 return Ok(new { mensagem = "Valores corrigidos atualizados com sucesso" });
             }
             catch (Exception ex)

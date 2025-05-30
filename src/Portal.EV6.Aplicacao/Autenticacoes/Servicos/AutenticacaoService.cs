@@ -77,6 +77,39 @@ namespace Portal.EV6.Aplicacao.Autenticacoes.Servicos
             return _mapper.Map<UsuarioResponseDto>(usuario);
         }
 
+        public async Task<UsuarioResponseDto> AtualizarPerfilAsync(int userId, AtualizarPerfilRequestDto perfilDto)
+        {
+            var usuario = await _usuarioRepositorio.ObterPorIdAsync(userId);
+            if (usuario == null)
+            {
+                throw new Exception("Usuário não encontrado");
+            }
+
+            usuario.Nome = perfilDto.Nome;
+            await _usuarioRepositorio.AtualizarAsync(usuario);
+
+            return _mapper.Map<UsuarioResponseDto>(usuario);
+        }
+
+        public async Task<bool> AtualizarSenhaAsync(int userId, AtualizarSenhaRequestDto senhaDto)
+        {
+            var usuario = await _usuarioRepositorio.ObterPorIdAsync(userId);
+            if (usuario == null)
+            {
+                throw new Exception("Usuário não encontrado");
+            }
+
+            if (!BCrypt.Net.BCrypt.Verify(senhaDto.SenhaAtual, usuario.Senha))
+            {
+                throw new Exception("Senha atual incorreta");
+            }
+
+            usuario.Senha = BCrypt.Net.BCrypt.HashPassword(senhaDto.NovaSenha);
+            await _usuarioRepositorio.AtualizarAsync(usuario);
+
+            return true;
+        }
+
         private string GerarToken(Usuario usuario)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
