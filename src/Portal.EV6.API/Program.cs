@@ -70,9 +70,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowPortalEV6", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins("https://ev6.com.br")
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
