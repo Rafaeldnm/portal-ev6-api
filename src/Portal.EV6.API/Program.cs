@@ -8,9 +8,14 @@ using Portal.EV6.Aplicacao.Autenticacoes.Servicos.Interfaces;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Profiles;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos;
 using Portal.EV6.Aplicacao.GestaoInvestimentos.Servicos.Interfaces;
+using Portal.EV6.Aplicacao.GestaoOrcamentaria.Servicos;
+using Portal.EV6.Aplicacao.GestaoOrcamentaria.Servicos.Interfaces;
 using Portal.EV6.Dominio.GestaoInvestimentos.Interfaces;
+using Portal.EV6.Dominio.GestaoOrcamentaria.Interfaces;
 using Portal.EV6.Dominio.Interfaces;
 using Portal.EV6.Infra.Data;
+using Portal.EV6.Infra.GestaoOrcamentaria;
+using Portal.EV6.Infra.GestaoOrcamentaria.Repositorios;
 using Portal.EV6.Infra.Repositorios;
 using System.Text;
 
@@ -31,6 +36,11 @@ builder.Services.AddDbContext<PortalEV6Context>(options =>
         ServerVersion.AutoDetect(connectionString),
         mySqlOptions => mySqlOptions.EnableRetryOnFailure()));
 
+builder.Services.AddDbContext<PortalEV6ContextGestaoOrcamentaria>(options =>
+   options.UseMySql(connectionString,
+        ServerVersion.AutoDetect(connectionString),
+        mySqlOptions => mySqlOptions.EnableRetryOnFailure()));
+
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(AutenticacoesProfile).Assembly);
 builder.Services.AddAutoMapper(typeof(GestaoInvestimentosProfile).Assembly);
@@ -47,6 +57,11 @@ builder.Services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
 builder.Services.AddScoped<IInvestimentoRepositorio, InvestimentoRepositorio>();
 builder.Services.AddScoped<ICategoriasAppServico, CategoriasAppServico>();
 builder.Services.AddScoped<IInvestimentosAppServico, InvestimentosAppServico>();
+
+// Injeção de Dependência - Gestão Orçamentária
+builder.Services.AddScoped<IAtividadeService, AtividadeService>();
+builder.Services.AddScoped<IAtividadeRepositorio, AtividadeRepositorio>();
+
 
 // Configuração do JWT
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -76,9 +91,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowPortalEV6", policy =>
     {
         policy.WithOrigins(
-                "http://localhost:60042",  // Porta atual do frontend
+                "http://localhost:54074",  // Porta atual do frontend
                 "http://localhost:4200",   // Porta padrão do Angular
-                "http://127.0.0.1:60042", 
+                "http://127.0.0.1:54074", 
                 "http://127.0.0.1:4200"
             )
             .AllowAnyMethod()
