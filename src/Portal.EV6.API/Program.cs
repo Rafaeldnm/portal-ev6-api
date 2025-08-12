@@ -90,15 +90,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowPortalEV6", policy =>
     {
-        policy.WithOrigins(
-                "http://localhost:54074",  // Porta atual do frontend
-                "http://localhost:4200",   // Porta padrão do Angular
-                "http://127.0.0.1:54074", 
-                "http://127.0.0.1:4200"
-            )
+        policy
+            .AllowAnyOrigin()
             .AllowAnyMethod()
-            .AllowAnyHeader()
-            .AllowCredentials();
+            .AllowAnyHeader();
     });
 });
 
