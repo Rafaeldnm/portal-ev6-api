@@ -20,6 +20,7 @@ namespace Portal.EV6.Infra.GestaoOrcamentaria.Repositorios
         {
             return await _context.Set<Atividade>()
                 .Include(a => a.Elementos)
+                    .ThenInclude(e => e.Itens)
                 .ToListAsync();
         }
 

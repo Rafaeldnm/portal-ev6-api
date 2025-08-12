@@ -15,7 +15,10 @@ namespace Portal.EV6.Aplicacao.GestaoOrcamentaria.Profiles
             CreateMap<Atividade, AtualizarAtividadeRequest>();
 
             CreateMap<ElementoRequest, Elemento>();
-            CreateMap<Elemento, ElementoResponse>();
+            CreateMap<Elemento, ElementoResponse>()
+                .ForMember(dest => dest.Itens, opt => opt.MapFrom(src =>
+                    src.Itens.OrderBy(i => i.Id)
+                ));
 
             CreateMap<ItemRequest, Item>();
             CreateMap<Item, ItemResponse>();

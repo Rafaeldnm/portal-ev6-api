@@ -11,24 +11,24 @@ namespace Portal.EV6.API.Controllers.GestaoOrcamentaria
     [Route("api/[controller]")]
     public class AtividadesController : ControllerBase
     {
-        private readonly IAtividadeService _atividadeService;
+        private readonly IAtividadeService atividadesServico;
 
         public AtividadesController(IAtividadeService atividadeService)
         {
-            _atividadeService = atividadeService;
+            atividadesServico = atividadeService;
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AtividadeResponse>>> GetAll()
+        public async Task<ActionResult<IEnumerable<AtividadeResponse>>> Listar()
         {
-            var atividades = await _atividadeService.ObterTodosAsync();
+            var atividades = await atividadesServico.ObterTodosAsync();
             return Ok(atividades);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<AtividadeResponse>> Recuperar(int id)
         {
-            var atividade = await _atividadeService.ObterPorIdAsync(id);
+            var atividade = await atividadesServico.ObterPorIdAsync(id);
             if (atividade == null)
                 return NotFound();
 
@@ -38,7 +38,7 @@ namespace Portal.EV6.API.Controllers.GestaoOrcamentaria
         [HttpPost]
         public async Task<ActionResult<AtividadeResponse>> Create([FromBody] CriarAtividadeRequest request)
         {
-            var atividadeCriada = await _atividadeService.AdicionarAsync(request);
+            var atividadeCriada = await atividadesServico.AdicionarAsync(request);
             return CreatedAtAction(nameof(Recuperar), new { id = atividadeCriada.Id }, atividadeCriada);
         }
 
@@ -48,7 +48,7 @@ namespace Portal.EV6.API.Controllers.GestaoOrcamentaria
             if (id != request.Id)
                 return BadRequest("ID do recurso não corresponde ao ID da rota.");
 
-            var atividadeAtualizada = await _atividadeService.AtualizarAsync(request);
+            var atividadeAtualizada = await atividadesServico.AtualizarAsync(request);
             if (atividadeAtualizada == null)
                 return NotFound();
 
@@ -58,7 +58,7 @@ namespace Portal.EV6.API.Controllers.GestaoOrcamentaria
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
-            var sucesso = await _atividadeService.ExcluirAsync(id);
+            var sucesso = await atividadesServico.ExcluirAsync(id);
             if (!sucesso)
                 return NotFound();
 
