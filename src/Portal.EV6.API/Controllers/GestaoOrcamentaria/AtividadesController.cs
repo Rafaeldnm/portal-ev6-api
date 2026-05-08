@@ -8,7 +8,7 @@ using Portal.EV6.DataTransfer.GestaoOrcamentaria.Atividades.Responses;
 namespace Portal.EV6.API.Controllers.GestaoOrcamentaria
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/Atividades")]
     public class AtividadesController : ControllerBase
     {
         private readonly IAtividadeService atividadesServico;
